@@ -52,6 +52,25 @@ export function UploadZone() {
 
   const createUpload = useMutation(trpc.asset.createUpload.mutationOptions());
   const completeUpload = useMutation(trpc.asset.completeUpload.mutationOptions());
+  const createThumb = useMutation(trpc.asset.createThumbUpload.mutationOptions());
+  const completeThumb = useMutation(trpc.asset.completeThumbUpload.mutationOptions());
+
+  /** Best effort: a missing thumbnail never fails the upload. */
+  async function makeThumbnail(assetId: string, file: File) {
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      const { renderThumbnail, uploadThumbnail } = await import("@/lib/thumbnail");
+      const blob = await renderThumbnail(objectUrl);
+      await uploadThumbnail(blob, {
+        create: (contentType) => createThumb.mutateAsync({ id: assetId, contentType }),
+        complete: (path) => completeThumb.mutateAsync({ id: assetId, path }),
+      });
+    } catch (err) {
+      console.warn("Thumbnail skipped:", err);
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+  }
 
   async function handleFile(file: File) {
     const ext = file.name.split(".").pop()?.toLowerCase();
@@ -73,6 +92,8 @@ export function UploadZone() {
         setState({ kind: "uploading", name: file.name, progress: p }),
       );
       await completeUpload.mutateAsync({ id: assetId });
+      setState({ kind: "uploading", name: file.name, progress: null });
+      await makeThumbnail(assetId, file);
       await queryClient.invalidateQueries({ queryKey: trpc.asset.mine.queryKey() });
       setState({ kind: "done", name: file.name });
     } catch (err) {

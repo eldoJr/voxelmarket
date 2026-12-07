@@ -22,6 +22,24 @@ enum CollabRole {
   VIEWER
 }
 
+enum Category {
+  CHARACTERS
+  ENVIRONMENT
+  PROPS
+  VEHICLES
+  NATURE
+  ARCHITECTURE
+  SCIFI
+  FANTASY
+}
+
+enum License {
+  CC0
+  CC_BY
+  CC_BY_SA
+  CC_BY_NC
+}
+
 model User {
   id            String    @id @default(cuid())
   name          String?
@@ -120,10 +138,16 @@ model Asset {
   id          String   @id @default(cuid())
   title       String
   description String?
-  priceCents  Int      @default(0)
   tags        String[]
-  /// Object path inside the Supabase Storage bucket
+  category    Category?
+  license     License  @default(CC_BY)
+  downloads   Int      @default(0)
+  /// Object path inside the private model bucket
   storagePath String?
+  /// Object path inside the public thumbnail bucket
+  thumbPath   String?
+  /// Full-text search document, maintained by a trigger (see the search migration)
+  search      Unsupported("tsvector")?
   /// Original file name as uploaded (display only)
   fileName    String?
   sizeBytes   Int?
@@ -139,6 +163,9 @@ model Asset {
 
   @@index([ownerId])
   @@index([published, createdAt])
+  @@index([published, downloads])
+  @@index([search], type: Gin)
+  @@index([tags], type: Gin)
 }
 
 model Collaboration {
