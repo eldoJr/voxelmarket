@@ -84,12 +84,14 @@ function NumberField({
   label,
   value,
   step,
+  decimals = 3,
   disabled,
   onCommit,
 }: {
   label: string;
   value: number;
   step: number;
+  decimals?: number;
   disabled: boolean;
   onCommit: (n: number) => void;
 }) {
@@ -108,8 +110,8 @@ function NumberField({
         type="number"
         step={step}
         disabled={disabled}
-        value={draft ?? String(round(value))}
-        onFocus={() => setDraft(String(round(value)))}
+        value={draft ?? String(round(value, decimals))}
+        onFocus={() => setDraft(String(round(value, decimals)))}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {
@@ -131,11 +133,13 @@ function Vec3Row({
   step,
   disabled,
   scale = 1,
+  decimals,
   onCommit,
 }: {
   label: string;
   value: Vec3;
   step: number;
+  decimals?: number;
   disabled: boolean;
   /** Display multiplier, e.g. radians → degrees. */
   scale?: number;
@@ -151,6 +155,7 @@ function Vec3Row({
             label={axis}
             value={value[i]! * scale}
             step={step}
+            decimals={decimals}
             disabled={disabled}
             onCommit={(n) => {
               const next = [...value] as Vec3;
@@ -318,6 +323,7 @@ export function SceneEditor({ sceneId, title }: { sceneId: string; title: string
                   <li key={a.id}>
                     <button
                       onClick={() => addAsset(a.id)}
+                      aria-label={`Add ${a.title} to scene`}
                       className="group flex h-7 w-full items-center gap-2 rounded-control px-1.5 text-left text-sm hover:bg-surface"
                     >
                       <span className="min-w-0 flex-1 truncate">{a.title}</span>
@@ -394,6 +400,7 @@ export function SceneEditor({ sceneId, title }: { sceneId: string; title: string
                 label="Rotation °"
                 value={selected.rotation}
                 step={5}
+                decimals={1}
                 scale={1 / RAD}
                 disabled={!canEdit}
                 onCommit={(v) => commit([{ id: selected.id, f: "rotation", v }], { immediate: true })}

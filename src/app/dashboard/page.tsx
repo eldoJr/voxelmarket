@@ -41,7 +41,7 @@ export default async function DashboardPage() {
       <main className="mx-auto max-w-page px-4 py-8">
         <h1 className="text-xl font-medium leading-tight tracking-tight">Your assets</h1>
         <p className="mt-1 text-xs text-muted">
-          Upload a model, preview it, then publish it to the marketplace.
+          Upload a model, preview it, then publish it to the open library.
         </p>
 
         <section className="mt-6" aria-label="Upload">
