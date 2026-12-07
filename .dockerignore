@@ -1,0 +1,11 @@
+node_modules
+.next
+.next-*
+dist
+.git
+.kiro
+.env
+.env*.local
+*.log
+Dockerfile*
+docker-compose.yml

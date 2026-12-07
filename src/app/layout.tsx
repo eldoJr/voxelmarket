@@ -17,7 +17,7 @@ const geistMono = localFont({
 export const metadata: Metadata = {
   title: { default: "VoxelMarket", template: "%s · VoxelMarket" },
   description:
-    "A marketplace for 3D assets. Discover, preview and co-edit scenes in the browser.",
+    "Free, open-source 3D models. Preview them in the browser, download in one click, and co-edit scenes live.",
 };
 
 export const viewport: Viewport = {

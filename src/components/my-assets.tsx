@@ -50,6 +50,13 @@ export function MyAssets() {
     }
   }
 
+  const missingThumbs = data?.filter((a) => a.uploadedAt && !a.thumbUrl) ?? [];
+
+  /** One at a time: each render needs its own WebGL context. */
+  async function makeAllThumbnails() {
+    for (const a of missingThumbs) await makeThumbnail(a.id);
+  }
+
   if (isPending)
     return (
       <ul className="hairline divide-y divide-line rounded-card" aria-hidden>
@@ -63,6 +70,14 @@ export function MyAssets() {
 
   return (
     <>
+      {missingThumbs.length > 1 && (
+        <div className="mb-2 flex items-center justify-between gap-3 text-xs text-muted">
+          <span>{missingThumbs.length} models have no thumbnail.</span>
+          <Button size="sm" variant="secondary" disabled={thumbBusy !== null} onClick={makeAllThumbnails}>
+            {thumbBusy ? "Rendering…" : "Make missing thumbnails"}
+          </Button>
+        </div>
+      )}
       {thumbError && (
         <p role="alert" className="mb-2 text-xs text-red-600 dark:text-red-400">
           {thumbError}

@@ -1,0 +1,21 @@
+# Render Blueprint for the collaboration server.
+# Render dashboard → New → Blueprint → pick this repo. Fill in the secrets when prompted.
+services:
+  - type: web
+    name: voxelmarket-ws
+    runtime: docker
+    dockerfilePath: ./Dockerfile.ws
+    plan: starter # WebSockets need an always-on instance; the free plan sleeps.
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: AUTH_SECRET
+        sync: false # must equal the web app's AUTH_SECRET (it verifies the tickets)
+      - key: WS_ALLOWED_ORIGINS
+        sync: false # e.g. https://voxelmarket.vercel.app
+      - key: SENTRY_DSN
+        sync: false

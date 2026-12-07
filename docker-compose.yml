@@ -1,0 +1,34 @@
+# Runs the production images locally against your Supabase project.
+#   docker compose up --build
+# Reads secrets from .env. The database and storage stay in Supabase; nothing runs locally besides the two services.
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        SUPABASE_URL: ${SUPABASE_URL}
+        NEXT_PUBLIC_WS_URL: ws://localhost:3001
+        NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+    env_file: .env
+    environment:
+      AUTH_URL: http://localhost:3000
+      AUTH_TRUST_HOST: "true"
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+  ws:
+    build:
+      context: .
+      dockerfile: Dockerfile.ws
+    env_file: .env
+    environment:
+      PORT: "3001"
+      WS_ALLOWED_ORIGINS: http://localhost:3000
+    ports:
+      - "3001:3001"
+    restart: unless-stopped
+    # Give in-memory scenes time to save on shutdown.
+    stop_grace_period: 15s
