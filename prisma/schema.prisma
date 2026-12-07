@@ -91,6 +91,11 @@ model Asset {
   tags        String[]
   /// Object path inside the Supabase Storage bucket
   storagePath String?
+  /// Original file name as uploaded (display only)
+  fileName    String?
+  sizeBytes   Int?
+  /// Set once the server has confirmed the object exists in storage
+  uploadedAt  DateTime?
   published   Boolean  @default(false)
   ownerId     String
   createdAt   DateTime @default(now())

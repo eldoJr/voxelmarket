@@ -36,7 +36,9 @@ export default async function LoginPage({
           >
             {searchParams.error === "TooManyAttempts"
               ? "Too many wrong codes. Request a new one."
-              : "That code is invalid or expired. Request a new one."}
+              : searchParams.error === "Send"
+                ? "We couldn't send a code to that address. Check it and try again."
+                : "That code is invalid or expired. Request a new one."}
           </p>
         )}
 
@@ -45,7 +47,12 @@ export default async function LoginPage({
           action={async (formData: FormData) => {
             "use server";
             const email = String(formData.get("email") ?? "").trim().toLowerCase();
-            await signIn("resend", { email, redirect: false });
+            // With redirect: false, Auth.js returns its target URL instead of
+            // redirecting. A send failure (e.g. Resend rejects the address) shows up as ?error=.
+            const result = await signIn("resend", { email, redirect: false });
+            if (typeof result === "string" && result.includes("error=")) {
+              redirect(`/login?error=Send&callbackUrl=${encodeURIComponent(redirectTo)}`);
+            }
             const params = new URLSearchParams({ email, callbackUrl: redirectTo });
             redirect(`/login/verify?${params}`);
           }}

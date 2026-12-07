@@ -86,6 +86,52 @@
   }
 }
 
+/* Native <progress>, fully custom styled. Pseudo-elements are kept in separate rules on purpose. */
+.vm-progress {
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  block-size: 0.25rem;
+  border-radius: 1e5px;
+  background: var(--line);
+  container-type: inline-size;
+  --vm-progress-indeterminate-duration: 1.4s;
+  @media (prefers-reduced-motion: reduce) {
+    --vm-progress-indeterminate-duration: 10s;
+  }
+}
+.vm-progress::-webkit-progress-bar {
+  background: transparent;
+}
+.vm-progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 1e5px;
+  transition: inline-size 0.2s;
+}
+.vm-progress::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 1e5px;
+}
+.vm-progress:indeterminate::-webkit-progress-value {
+  animation: vm-progress-indeterminate var(--vm-progress-indeterminate-duration) infinite linear;
+}
+.vm-progress:indeterminate::-moz-progress-bar {
+  animation: vm-progress-indeterminate var(--vm-progress-indeterminate-duration) infinite linear;
+}
+@keyframes vm-progress-indeterminate {
+  from,
+  to {
+    inline-size: 30%;
+    margin-right: auto;
+  }
+  from {
+    translate: -100%;
+  }
+  to {
+    translate: 100cqi;
+  }
+}
+
 @layer components {
   .hairline {
     border: 1px solid var(--line);

@@ -36,28 +36,24 @@ export default function VerifyPage({
           </p>
         )}
 
+        {/*
+          Plain GET form: the browser calls the Auth.js callback directly so the
+          session cookie is set on the browser. A server-action redirect would be
+          followed on the server and the cookie would be lost.
+        */}
         <form
+          method="GET"
+          action="/api/auth/callback/resend"
           className="mt-6 space-y-2"
-          action={async (formData: FormData) => {
-            "use server";
-            const code = String(formData.get("code") ?? "").replace(/\s/g, "");
-            if (!/^\d{6}$/.test(code)) {
-              redirect(`/login?error=Verification&callbackUrl=${encodeURIComponent(callbackUrl)}`);
-            }
-            const params = new URLSearchParams({
-              callbackUrl,
-              token: code,
-              email,
-            });
-            redirect(`/api/auth/callback/resend?${params}`);
-          }}
         >
-          <label htmlFor="code" className="text-xs font-medium">
+          <input type="hidden" name="email" value={email} />
+          <input type="hidden" name="callbackUrl" value={callbackUrl} />
+          <label htmlFor="token" className="text-xs font-medium">
             Code
           </label>
           <input
-            id="code"
-            name="code"
+            id="token"
+            name="token"
             required
             inputMode="numeric"
             autoComplete="one-time-code"
