@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "storage:setup": "node --env-file=.env scripts/setup-storage.mjs"
+    "storage:setup": "node --env-file=.env scripts/setup-storage.mjs",
+    "ws": "tsx --env-file=.env src/ws/index.ts",
+    "ws:dev": "tsx watch --env-file=.env src/ws/index.ts",
+    "dev:all": "concurrently -n web,ws -c blue,magenta \"next dev\" \"npm:ws:dev\""
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
@@ -19,6 +22,7 @@
     "@trpc/client": "^11.13.0",
     "@trpc/server": "^11.13.0",
     "@trpc/tanstack-react-query": "^11.13.0",
+    "jose": "^6.3.0",
     "next": "14.2.35",
     "next-auth": "^5.0.0-beta.32",
     "react": "^18",
@@ -26,6 +30,7 @@
     "server-only": "^0.0.1",
     "superjson": "^2.2.7",
     "three": "^0.187.0",
+    "ws": "^8.23.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -33,11 +38,14 @@
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "@types/three": "^0.187.0",
+    "@types/ws": "^8.18.2",
+    "concurrently": "^10.1.0",
     "eslint": "^8",
     "eslint-config-next": "14.2.35",
     "postcss": "^8",
     "prisma": "^6.19.3",
     "tailwindcss": "^3.4.1",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   }
 }

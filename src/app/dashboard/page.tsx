@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth, signOut } from "@/auth";
 import { MyAssets } from "@/components/my-assets";
+import { MyScenes } from "@/components/my-scenes";
 import { Button } from "@/components/ui/button";
 import { UploadZone } from "@/components/upload-zone";
 
@@ -47,7 +48,14 @@ export default async function DashboardPage() {
           <UploadZone />
         </section>
 
-        <section className="mt-6" aria-labelledby="library">
+        <section className="mt-8" aria-labelledby="scenes">
+          <h2 id="scenes" className="mb-2 text-base font-medium">
+            Scenes
+          </h2>
+          <MyScenes userId={session.user.id} />
+        </section>
+
+        <section className="mt-8" aria-labelledby="library">
           <h2 id="library" className="mb-2 text-base font-medium">
             Library
           </h2>

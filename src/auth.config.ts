@@ -10,7 +10,7 @@ export default {
   callbacks: {
     authorized({ auth, request }) {
       const path = request.nextUrl.pathname;
-      const isProtected = path.startsWith("/dashboard");
+      const isProtected = path.startsWith("/dashboard") || path.startsWith("/scenes");
       return isProtected ? !!auth?.user : true;
     },
   },

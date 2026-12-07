@@ -35,6 +35,39 @@ model User {
   sessions       Session[]
   assets         Asset[]
   collaborations Collaboration[]
+  scenes         Scene[]       @relation("SceneOwner")
+  sceneMembers   SceneMember[]
+}
+
+/// A shared 3D scene. `state` is the CRDT snapshot (see src/lib/crdt/scene-crdt.ts),
+/// written by the WebSocket server.
+model Scene {
+  id        String   @id @default(cuid())
+  title     String
+  ownerId   String
+  state     Json     @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  owner   User          @relation("SceneOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members SceneMember[]
+
+  @@index([ownerId])
+}
+
+/// Who can open a scene. The owner also has an OWNER row, which keeps access checks to one query.
+model SceneMember {
+  id      String     @id @default(cuid())
+  sceneId String
+  userId  String
+  role    CollabRole @default(EDITOR)
+  addedAt DateTime   @default(now())
+
+  scene Scene @relation(fields: [sceneId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([sceneId, userId])
+  @@index([userId])
 }
 
 model Account {
